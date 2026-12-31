@@ -1,0 +1,31 @@
+# Build artifacts
+/target/
+**/*.rs.bk
+
+# Credenciales y estado privado de usuario (NUNCA subir a GitHub)
+credentials.json
+client_secret*.json
+token.json
+seen.json
+seen.json.tmp
+config.toml
+
+# Logs locales
+*.log
+*.log.old
+
+# Archivos de audio personales (se mantiene sonidos/.gitkeep)
+sonidos/*.wav
+sonidos/*.mp3
+sonidos/*.ogg
+sonidos/*.flac
+sonidos/*.m4a
+
+# Archivos temporales del sistema operativo y editores
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+.vscode/
+.idea/

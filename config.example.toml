@@ -1,0 +1,79 @@
+# ==============================================================================
+# GmailNotification - Archivo de configuración de ejemplo (config.example.toml)
+# ==============================================================================
+# Si no existe `config.toml`, la aplicación lo crea automáticamente a partir de
+# esta plantilla al iniciar.
+#
+# Puedes editar todo visualmente desde la pestaña "Lotes y reglas" o modificar
+# este archivo directamente (se recarga en caliente sin reiniciar la app).
+# ==============================================================================
+
+# Intervalo global de consulta a la API de Gmail (en segundos).
+# Mínimo recomendado: 10 segundos (se fuerza >= 5 segundos internamente).
+check_interval_seconds = 30
+
+# Si es true, cerrar la ventana principal oculta el panel y deja la app
+# corriendo en segundo plano en la bandeja del sistema.
+minimizar_a_bandeja = true
+
+# Opcional: horario de silencio (formato 24h "HH:MM").
+# Durante este rango se desactivan el audio y la voz TTS, pero las
+# notificaciones visuales en pantalla siguen funcionando si están activas.
+# Soporta rangos que cruzan la medianoche (ej. "23:00" -> "07:30").
+[horario_silencio]
+inicio = "23:00"
+fin = "07:30"
+
+# ==============================================================================
+# Reglas por "Lotes" ([[lotes]])
+# ==============================================================================
+# Cada correo no leído nuevo se evalúa en ORDEN de arriba hacia abajo.
+# Al encontrar el PRIMER lote que coincida, se disparan sus acciones y se marca
+# el correo como procesado para no repetir la alerta.
+#
+# Valores de `modo_filtro`:
+# - "solo_remitentes": solo se activa con correos provenientes de `remitentes`.
+#     * Si `cualquier_correo_remitente = true`: cualquier correo de esos
+#       remitentes o `@dominios` dispara la alerta.
+#     * Si `cualquier_correo_remitente = false`: además debe contener al menos
+#       una de las `palabras_clave`.
+# - "cualquiera": se activa con correos de cualquier remitente si contienen
+#     al menos una de las `palabras_clave`.
+#
+# Valores de `tipo_audio`:
+# - "ninguno" : sin sonido ni voz.
+# - "archivo" : reproduce el audio indicado en `ruta_audio` (.wav, .mp3, .ogg, .flac).
+# - "tts"     : pronuncia `tts_texto` con la voz nativa del sistema (SAPI en Windows).
+# ==============================================================================
+
+# --- EJEMPLO 1: Cualquier correo de un dominio o remitente + voz TTS ---
+[[lotes]]
+nombre = "Trabajo"
+modo_filtro = "solo_remitentes"
+cualquier_correo_remitente = true
+remitentes = ["@miempresa.com", "avisos@equipo-ejemplo.com"]
+palabras_clave = []
+notificacion_pantalla = false
+tipo_audio = "tts"
+tts_texto = "Tienes un correo importante de trabajo"
+
+# --- EJEMPLO 2: Solo de ciertos remitentes Y con palabras clave + audio ---
+[[lotes]]
+nombre = "Bancos"
+modo_filtro = "solo_remitentes"
+cualquier_correo_remitente = false
+remitentes = ["alertas@banco-ejemplo.com", "notificaciones@billetera-ejemplo.com"]
+palabras_clave = ["transferencia", "consumo", "vencimiento", "resumen"]
+notificacion_pantalla = false
+tipo_audio = "archivo"
+ruta_audio = "sonidos/alerta_banco.wav"
+
+# --- EJEMPLO 3: Cualquier remitente que contenga palabras clave + solo Toast ---
+[[lotes]]
+nombre = "GitHub y CI"
+modo_filtro = "cualquiera"
+cualquier_correo_remitente = false
+remitentes = []
+palabras_clave = ["pull request", "review requested", "ci failed", "security alert"]
+notificacion_pantalla = true
+tipo_audio = "ninguno"

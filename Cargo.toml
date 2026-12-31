@@ -1,0 +1,60 @@
+[package]
+name = "GmailNotification"
+version = "0.1.0"
+edition = "2024"
+description = "Notificador ligero y silencioso de Gmail con interfaz gráfica y bandeja del sistema, alertas por lotes, audio personalizado y voz TTS."
+authors = ["andresadolfoms-max"]
+repository = "https://github.com/andresadolfoms-max/GmailNotification"
+license-file = "LICENSE"
+readme = "README.md"
+keywords = ["gmail", "notification", "system-tray", "tts", "windows"]
+categories = ["email", "os", "gui"]
+
+[[bin]]
+name = "GmailNotification"
+path = "src/main.rs"
+
+[dependencies]
+# Runtime asíncrono para monitoreo y tareas en segundo plano
+tokio = { version = "1.55", features = ["full"] }
+
+# Autenticación OAuth 2.0 (usa rustls + ring, compartido con reqwest para evitar dependencias CMake/NASM)
+yup-oauth2 = { version = "12.1", default-features = false, features = ["hyper-rustls", "ring"] }
+
+# Cliente HTTP ligero para la API REST de Gmail (en reqwest 0.13 el feature `rustls-tls` pasó a `rustls`/`rustls-no-provider`)
+reqwest = { version = "0.13", default-features = false, features = ["rustls-no-provider", "json", "http2", "charset", "system-proxy"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+
+# Serialización y configuración
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+toml = "1.2"
+base64 = "0.23"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+
+# Interfaz gráfica nativa (glow = ligero, sin wgpu), selector de archivos, bandeja del sistema e ícono PNG embebido
+eframe = { version = "0.38", default-features = false, features = ["glow", "default_fonts", "clipboard", "links", "system_fonts", "wayland", "x11"] }
+rfd = "0.18"
+tray-icon = "0.29"
+png = "0.18"
+
+# Notificaciones nativas, audio y síntesis de voz
+notify-rust = "4.19"
+rodio = { version = "0.23", default-features = false, features = ["playback", "wav", "mp3", "vorbis", "flac"] }
+tts = "0.26"
+
+# Hot-reload de config.toml y apertura de archivos/URLs con la app predeterminada del sistema
+notify = "9.0"
+open = "5.4"
+
+# Manejo de errores y logs en archivo (útil en Windows release sin consola)
+anyhow = "1.0"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt", "ansi"] }
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
